@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minha Plataforma de Fotos</title>
+</head>
+<body>
+
+<h2>📸 Tire sua foto</h2>
+
+<video id="video" autoplay playsinline width="300"></video>
+<br><br>
+
+<button onclick="tirarFoto()">Tirar Foto</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const SUPABASE_URL = "COLE_SUA_URL_AQUI";
+const SUPABASE_KEY = "COLE_SUA_CHAVE_AQUI";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const video = document.getElementById("video");
+
+// abrir câmera
+async function iniciarCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  video.srcObject = stream;
+}
+iniciarCamera();
+
+// tirar foto e enviar
+function tirarFoto() {
+  const canvas = document.getElementById("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  canvas.toBlob(async (blob) => {
+    const nome = Date.now() + ".png";
+
+    const { data, error } = await client.storage
+      .from("fotos")
+      .upload(nome, blob);
+
+    if (error) {
+      alert("Erro ao enviar 😢");
+      console.error(error);
+    } else {
+      alert("Foto enviada! 🚀");
+    }
+  });
+}
+</script>
+
+</body>
+</html>
